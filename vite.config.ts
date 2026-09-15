@@ -5,8 +5,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    // GitHub Pages deploys to: https://codesaviours69-hue.github.io/aitemplategstporal/
-    base: '/aitemplategstporal/',
+    // Vercel deploys at root '/', GitHub Pages needs '/aitemplategstporal/'
+    base: process.env.GITHUB_PAGES === 'true' ? '/aitemplategstporal/' : '/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

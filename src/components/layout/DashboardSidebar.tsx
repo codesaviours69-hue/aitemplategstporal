@@ -53,7 +53,7 @@ export const DashboardSidebar: React.FC = () => {
             className="flex items-center gap-2 text-white font-bold text-base hover:text-indigo-400 transition-colors"
           >
             <div className="w-8 h-8 rounded-lg bg-white p-0.5 flex items-center justify-center shrink-0">
-              <img src="/logo.png" alt="AITemplate Logo" className="w-full h-full object-contain rounded-md" />
+              <img src={`${import.meta.env.BASE_URL}logo.png`} alt="AITemplate Logo" className="w-full h-full object-contain rounded-md" />
             </div>
             <span>AI<span className="text-indigo-400">Template</span></span>
           </button>

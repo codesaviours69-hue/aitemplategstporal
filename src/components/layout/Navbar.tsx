@@ -62,7 +62,7 @@ export const Navbar: React.FC = () => {
               className="flex items-center gap-2.5 group text-left"
             >
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-slate-200/80 shadow-xs p-1 flex items-center justify-center group-hover:border-indigo-300 group-hover:scale-105 transition-all shrink-0">
-                <img src="/logo.png" alt="AITemplate Logo" className="w-full h-full object-contain rounded-lg" />
+                <img src={`${import.meta.env.BASE_URL}logo.png`} alt="AITemplate Logo" className="w-full h-full object-contain rounded-lg" />
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">

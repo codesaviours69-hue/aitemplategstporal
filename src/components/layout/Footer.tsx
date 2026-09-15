@@ -118,7 +118,7 @@ export const Footer: React.FC = () => {
               className="flex items-center gap-3 text-left group"
             >
               <div className="w-10 h-10 rounded-2xl bg-white border border-slate-800 p-1 flex items-center justify-center shadow-lg shadow-indigo-500/10 group-hover:scale-105 transition-transform shrink-0">
-                <img src="/logo.png" alt="AITemplate Logo" className="w-full h-full object-contain rounded-xl" />
+                <img src={`${import.meta.env.BASE_URL}logo.png`} alt="AITemplate Logo" className="w-full h-full object-contain rounded-xl" />
               </div>
               <div>
                 <span className="font-extrabold text-white text-xl tracking-tight">
