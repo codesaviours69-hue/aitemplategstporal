@@ -1,0 +1,6 @@
+{
+  "name": "GlobalTaxHub",
+  "description": "Worldwide GST, VAT & Sales Tax Management SaaS Platform with precision tax engine, multi-currency invoicing, financial reporting, and compliance tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
