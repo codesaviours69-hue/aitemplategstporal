@@ -46,7 +46,7 @@ async function startServer() {
   // Google AdSense Publisher verification file route
   app.get('/ads.txt', (req: Request, res: Response) => {
     res.type('text/plain');
-    res.send('google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0\n');
+    res.send('google.com, pub-5903685560300264, DIRECT, f08c47fec0942fa0\n');
   });
 
   // Robots.txt for Search Engines and AdSense Crawlers (Mediapartners-Google)
