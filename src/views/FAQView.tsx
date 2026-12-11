@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { HelpCircle, ChevronDown, ChevronUp, Search, MessageSquare } from 'lucide-react';
+import { ChevronDown, ChevronUp, Search } from 'lucide-react';
 import { TaxDisclaimerBanner } from '../components/common/TaxDisclaimerBanner';
 
 export const FAQView: React.FC = () => {
   const { faqs, setCurrentView } = useApp();
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
-  const [openIds, setOpenIds] = useState<string[]>(['faq-1', 'faq-3']);
+  const [openIds, setOpenIds] = useState<string[]>(() => faqs.map((f) => f.id));
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  const categories = ['ALL', 'GST', 'VAT', 'Sales Tax', 'Software & Security', 'Invoicing'];
+  const categories = ['ALL', 'GST', 'VAT', 'Sales Tax', 'Calculators', 'Invoicing', 'Compliance'];
 
   const toggleAccordion = (id: string) => {
     setOpenIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
@@ -33,8 +33,8 @@ export const FAQView: React.FC = () => {
         <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
           Frequently Asked Questions on Global Tax & Invoicing
         </h1>
-        <p className="text-sm sm:text-base text-slate-600">
-          Clear answers on indirect tax structures, reverse charge mechanics, calculation formulas, and platform features.
+        <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
+          Clear, practical answers on GST, VAT, US Sales Tax nexus, reverse tax calculation formulas, HSN/SAC invoicing rules, and compliance best practices.
         </p>
       </div>
 
@@ -44,7 +44,7 @@ export const FAQView: React.FC = () => {
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
           <input
             type="text"
-            placeholder="Search questions by topic (e.g. 'reverse tax', 'CGST split', 'threshold')..."
+            placeholder="Search questions by topic (e.g. 'reverse tax', 'CGST split', 'GSTR-1', 'threshold')..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 shadow-xs"
@@ -80,48 +80,70 @@ export const FAQView: React.FC = () => {
             >
               <button
                 type="button"
+                aria-expanded={isOpen}
                 onClick={() => toggleAccordion(item.id)}
                 className="w-full p-5 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
               >
-                <span className="font-bold text-slate-900 text-sm sm:text-base">
-                  {item.question}
-                </span>
+                <div className="space-y-1">
+                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">
+                    {item.category}
+                  </span>
+                  <h2 className="font-bold text-slate-900 text-sm sm:text-base">
+                    {item.question}
+                  </h2>
+                </div>
                 <div className="p-1 rounded-lg bg-slate-100 text-slate-600 shrink-0">
                   {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                 </div>
               </button>
 
-              {isOpen && (
-                <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
-                  <p>{item.answer}</p>
-                </div>
-              )}
+              <div
+                className={`px-5 pb-5 pt-2 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 ${
+                  isOpen ? 'block' : 'hidden'
+                }`}
+              >
+                <p>{item.answer}</p>
+              </div>
             </div>
           );
         })}
 
         {filteredFaqs.length === 0 && (
           <div className="py-12 text-center bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">
-            No questions match "{searchQuery}".
+            No questions match &quot;{searchQuery}&quot;.
           </div>
         )}
       </div>
 
-      {/* Still Have Questions CTA */}
+      {/* Helpful Resources CTA */}
       <div className="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
         <div className="space-y-1 text-center sm:text-left">
-          <h3 className="font-bold text-lg text-white">Have a Specific Tax Scenario?</h3>
+          <h3 className="font-bold text-lg text-white">Have a Specific Tax or Invoicing Question?</h3>
           <p className="text-xs text-slate-300">
-            Submit a support ticket to our compliance team for assistance with tax structures and statutory requirements.
+            Browse our in-depth tax guides or reach out to our team for help using our calculators and templates.
           </p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          <button
-            onClick={() => setCurrentView('support')}
-            className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold rounded-xl text-xs shadow-md transition-colors cursor-pointer"
+          <a
+            href="/blog"
+            onClick={(e) => {
+              e.preventDefault();
+              setCurrentView('blog');
+            }}
+            className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl text-xs transition-colors"
           >
-            Submit Ticket
-          </button>
+            Read Tax Guides
+          </a>
+          <a
+            href="/contact"
+            onClick={(e) => {
+              e.preventDefault();
+              setCurrentView('contact');
+            }}
+            className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold rounded-xl text-xs shadow-md transition-colors"
+          >
+            Contact Us
+          </a>
         </div>
       </div>
 

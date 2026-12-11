@@ -5,6 +5,7 @@ import { createServer as createViteServer } from 'vite';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import { INITIAL_TAX_RULES, COUNTRY_TAX_CONFIGS, calculateTaxExclusive, calculateTaxInclusive, calculateReverseTax, calculateProfitMargin, calculateDiscountAndTax } from './src/utils/taxEngine';
+import { INITIAL_BLOG_POSTS } from './src/data/blogPosts';
 
 dotenv.config();
 
@@ -54,29 +55,52 @@ async function startServer() {
     res.type('text/plain');
     res.send(`User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /settings
+Disallow: /dashboard
+Disallow: /invoices
+Disallow: /customers
+Disallow: /products
+Disallow: /expenses
+Disallow: /payments
+Disallow: /reports
+Disallow: /team
+Disallow: /portal
+Disallow: /support
 
 User-agent: Mediapartners-Google
 Allow: /
 
 User-agent: Googlebot
 Allow: /
+Disallow: /admin
+Disallow: /settings
+Disallow: /dashboard
+Disallow: /invoices
+Disallow: /customers
+Disallow: /products
+Disallow: /expenses
+Disallow: /payments
+Disallow: /reports
+Disallow: /team
+Disallow: /portal
+Disallow: /support
 
 Sitemap: https://aitemplate.in/sitemap.xml
 `);
   });
 
-  // Dynamic XML Sitemap for Search Engine & AdSense Indexing
+  // Dynamic XML Sitemap for Search Engine & AdSense Indexing (Public Content Only)
   app.get('/sitemap.xml', (req: Request, res: Response) => {
     res.type('application/xml');
-    const host = req.get('host') ? `${req.protocol}://${req.get('host')}` : 'https://aitemplate.in';
+    const host = 'https://aitemplate.in';
     const routes = [
-      '',
+      '/',
       '/tools',
       '/countries',
       '/blog',
       '/guides',
       '/faq',
-      '/support',
       '/about',
       '/contact',
       '/privacy-policy',
@@ -84,53 +108,18 @@ Sitemap: https://aitemplate.in/sitemap.xml
       '/tax-disclaimer',
       '/cookie-policy',
       '/editorial-policy',
-      '/dashboard',
-      '/invoices',
-      '/customers',
-      '/products',
-      '/expenses',
-      '/payments',
-      '/reports',
-      '/team',
-      '/settings',
-      '/portal',
-      // Country Tax Hubs
-      '/country/in',
-      '/country/gb',
-      '/country/us',
-      '/country/ae',
-      '/country/ca',
-      '/country/au',
-      '/country/sg',
-      '/country/de',
-      '/country/fr',
-      '/country/jp',
-      '/country/br',
-      '/country/za',
-      '/country/sa',
-      '/country/mx',
-      // Knowledge Base Articles
-      '/blog/what-is-gst-comprehensive-guide',
-      '/blog/mastering-hsn-sac-codes-gst',
-      '/blog/vat-compliance-uk-eu-guide',
-      '/blog/difference-between-gst-and-vat',
-      '/blog/us-sales-tax-nexus-and-rules-guide',
-      '/blog/marketplace-facilitator-sales-tax-guide',
-      '/blog/how-to-create-compliant-tax-invoice',
-      '/blog/multi-currency-invoicing-exchange-rates',
-      '/blog/einvoicing-b2b-compliance-checklist',
-      '/blog/reverse-charge-mechanism-guide',
-      '/blog/how-reverse-tax-calculation-works'
+      ...Object.keys(COUNTRY_TAX_CONFIGS).map((code) => `/country/${code.toLowerCase()}`),
+      ...INITIAL_BLOG_POSTS.map((post) => `/blog/${post.slug}`),
     ];
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${routes
   .map(
     (route) => `  <url>
-    <loc>${host}${route}</loc>
+    <loc>${route === '/' ? `${host}/` : `${host}${route}`}</loc>
     <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>${route === '' ? '1.0' : route.startsWith('/country/') || route.startsWith('/blog/') ? '0.9' : '0.8'}</priority>
+    <changefreq>${route === '/' || route === '/blog' || route === '/tools' ? 'weekly' : 'monthly'}</changefreq>
+    <priority>${route === '/' ? '1.0' : route.startsWith('/country/') || route.startsWith('/blog/') ? '0.9' : '0.8'}</priority>
   </url>`
   )
   .join('\n')}

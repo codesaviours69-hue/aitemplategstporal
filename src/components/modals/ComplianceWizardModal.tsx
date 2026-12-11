@@ -22,15 +22,15 @@ export const ComplianceWizardModal: React.FC<ComplianceWizardModalProps> = ({ is
   // Statutory calculation logic
   const getComplianceStatus = () => {
     if (countryCode === 'IN') {
-      const thresholdGoods = 4000000; // 40 Lakhs
-      const thresholdEInvoicing = 5000000; // 50 Lakhs
+      const thresholdGoods = 4000000; // ₹40 Lakhs
+      const thresholdEInvoicing = 50000000; // ₹5 Crore
       const isMandatoryReg = turnoverAmount >= thresholdGoods;
       const isMandatoryEInv = turnoverAmount >= thresholdEInvoicing && isB2b;
       return {
         regRequired: isMandatoryReg,
         regThreshold: '₹40,00,000 (Goods) / ₹20,00,000 (Services)',
         eInvoiceRequired: isMandatoryEInv,
-        eInvoiceThreshold: '₹50,00,000 (5 Crore turnover mandate)',
+        eInvoiceThreshold: '₹5,00,00,000 (₹5 Crore AATO mandate)',
         rcmApplies: isB2b,
         statutoryBody: 'CBIC / GSTN Portal (India)',
       };

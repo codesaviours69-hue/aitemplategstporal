@@ -5,7 +5,7 @@ import { Lock, Mail, User, ShieldCheck, X, ArrowRight, Building2 } from 'lucide-
 export const AuthModal: React.FC = () => {
   const { isAuthModalOpen, setIsAuthModalOpen, authModalMode, setAuthModalMode, loginUser, setCurrentView } = useApp();
 
-  const [email, setEmail] = useState('jamalfirodatti@gmail.com');
+  const [email, setEmail] = useState('demo@aitemplate.in');
   const [password, setPassword] = useState('••••••••••••');
   const [role, setRole] = useState('OWNER');
   const [businessName, setBusinessName] = useState('My Global Business Ltd');
@@ -124,7 +124,7 @@ export const AuthModal: React.FC = () => {
 
           <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl flex items-center gap-2.5 text-xs text-slate-600">
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>256-bit encrypted session with isolated multi-tenant workspaces.</span>
+            <span>Local browser workspace session with client-side draft persistence.</span>
           </div>
 
           <button

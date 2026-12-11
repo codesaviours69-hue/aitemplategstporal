@@ -8,6 +8,7 @@ import { CookieConsentModal } from './components/modals/CookieConsentModal';
 import { SearchModal } from './components/modals/SearchModal';
 import { SecurityTrustModal } from './components/modals/SecurityTrustModal';
 import { ComplianceWizardModal } from './components/modals/ComplianceWizardModal';
+import { getRouteSeoMetadata } from './utils/seo';
 
 // Public & Main Views
 import { HomeView } from './views/HomeView';
@@ -45,46 +46,55 @@ import { AdminView } from './views/dashboard/AdminView';
 import { ClientPortalView } from './views/ClientPortalView';
 
 const AppContent: React.FC = () => {
-  const { currentView } = useApp();
+  const {
+    currentView,
+    selectedCountryCode,
+    selectedBlogSlug,
+    blogPosts,
+    isSecurityModalOpen,
+    setIsSecurityModalOpen,
+    isComplianceWizardOpen,
+    setIsComplianceWizardOpen,
+  } = useApp();
 
   React.useEffect(() => {
-    const titles: Record<string, string> = {
-      home: 'AITemplate.in — Worldwide Tax & Invoicing SaaS Platform',
-      tools: 'Tax Calculators & Compliance Engines | AITemplate.in',
-      countries: 'Country Tax Hubs & Statutory Rules | AITemplate.in',
-      'country-detail': 'Country Tax Guide & Indirect Tax Slabs | AITemplate.in',
-      blog: 'Tax Insights, E-Invoicing & Statutory Guides | AITemplate.in',
-      'blog-post': 'Tax Knowledge Article | AITemplate.in',
-      guides: 'Tax Architecture & Compliance Manuals | AITemplate.in',
-      faq: 'Tax FAQs & Frequently Asked Questions | AITemplate.in',
-      support: 'Support Desk & Engineering Contact | AITemplate.in',
-      about: 'About Us — Precision Tax Infrastructure | AITemplate.in',
-      contact: 'Contact Us — Global Tax Support Engineering | AITemplate.in',
-      'legal-privacy': 'Privacy Policy & Google AdSense Disclosures | AITemplate.in',
-      'legal-terms': 'Terms of Service & SaaS Agreement | AITemplate.in',
-      'legal-disclaimer': 'Statutory Tax & YMYL Legal Disclaimer | AITemplate.in',
-      'legal-cookies': 'Cookie Policy & Storage Preferences | AITemplate.in',
-      'legal-editorial': 'Editorial Integrity & Peer-Review Policy | AITemplate.in',
-      dashboard: 'Workspace Overview & Financial Analytics | AITemplate.in',
-      invoices: 'Tax Invoice Management Ledger | AITemplate.in',
-      'invoice-new': 'Create New Statutory Tax Invoice | AITemplate.in',
-      'invoice-detail': 'Invoice Detail View | AITemplate.in',
-      customers: 'Customer Directory & B2B Tax Ledger | AITemplate.in',
-      products: 'Products & Tax Tariff Catalog | AITemplate.in',
-      expenses: 'Expense Tracker & Input Tax Credits | AITemplate.in',
-      payments: 'Payment Gateways & Ledger Settlements | AITemplate.in',
-      reports: 'Statutory Tax Liability Reports | AITemplate.in',
-      team: 'Team Access & Security Permissions | AITemplate.in',
-      settings: 'Workspace & AdSense Publisher Settings | AITemplate.in',
-      admin: 'System Admin & AdSense Verification Hub | AITemplate.in',
-      'client-portal': 'Client Portal & Self-Service Invoicing | AITemplate.in',
+    const seo = getRouteSeoMetadata(currentView, {
+      countryCode: selectedCountryCode,
+      blogSlug: selectedBlogSlug,
+      blogPosts,
+    });
+
+    document.title = seo.title;
+
+    const setMeta = (selector: string, attr: string, value: string) => {
+      let el = document.querySelector(selector);
+      if (!el) {
+        el = document.createElement('meta');
+        const match = selector.match(/\[(name|property)="([^"]+)"\]/);
+        if (match) el.setAttribute(match[1], match[2]);
+        document.head.appendChild(el);
+      }
+      el.setAttribute(attr, value);
     };
-    document.title = titles[currentView] || 'AITemplate.in — Worldwide Tax & Invoicing SaaS';
-  }, [currentView]);
+
+    setMeta('meta[name="description"]', 'content', seo.description);
+    setMeta('meta[name="robots"]', 'content', seo.robots);
+    setMeta('meta[property="og:title"]', 'content', seo.title);
+    setMeta('meta[property="og:description"]', 'content', seo.description);
+    setMeta('meta[property="og:url"]', 'content', seo.canonical);
+    setMeta('meta[property="og:type"]', 'content', seo.ogType);
+
+    let canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (!canonicalEl) {
+      canonicalEl = document.createElement('link');
+      canonicalEl.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalEl);
+    }
+    canonicalEl.setAttribute('href', seo.canonical);
+  }, [currentView, selectedCountryCode, selectedBlogSlug, blogPosts]);
 
   const renderCurrentView = () => {
     switch (currentView) {
-      // Home & Core Tax Tools
       case 'home':
         return <HomeView />;
       case 'tools':
@@ -107,23 +117,17 @@ const AppContent: React.FC = () => {
         return <AboutView />;
       case 'contact':
         return <ContactView />;
-      case 'privacy':
       case 'legal-privacy':
         return <PrivacyPolicyView />;
-      case 'terms':
       case 'legal-terms':
         return <TermsView />;
-      case 'tax-disclaimer':
       case 'legal-disclaimer':
         return <TaxDisclaimerView />;
-      case 'cookies':
       case 'legal-cookies':
         return <CookiePolicyView />;
-      case 'editorial':
       case 'legal-editorial':
         return <EditorialPolicyView />;
 
-      // Invoicing, Ledger & Workspace Management
       case 'dashboard':
         return <DashboardOverview />;
       case 'invoices':
@@ -156,22 +160,16 @@ const AppContent: React.FC = () => {
     }
   };
 
-  const { isSecurityModalOpen, setIsSecurityModalOpen, isComplianceWizardOpen, setIsComplianceWizardOpen } = useApp();
-
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-indigo-500 selection:text-white">
-      {/* Universal Top Navigation Header */}
       <Navbar />
 
-      {/* Main View Area */}
       <main className="flex-1 w-full">
         {renderCurrentView()}
       </main>
 
-      {/* Global Footer */}
       <Footer />
 
-      {/* Universal Modals & Overlays (Hidden when printing) */}
       <div className="print:hidden">
         <OnboardingModal />
         <CookieConsentModal />
@@ -184,9 +182,9 @@ const AppContent: React.FC = () => {
   );
 };
 
-export default function App() {
+export default function App({ initialPath }: { initialPath?: string }) {
   return (
-    <AppContextProvider>
+    <AppContextProvider initialPath={initialPath}>
       <AppContent />
     </AppContextProvider>
   );

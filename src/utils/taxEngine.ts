@@ -89,7 +89,7 @@ export const COUNTRY_TAX_CONFIGS: Record<string, CountryTaxInfo> = {
     reducedRates: [0, 4.0, 6.0, 6.25, 8.25],
     rates: [0, 4.0, 6.0, 7.25, 8.25, 9.5],
     taxAuthority: 'Individual State Departments of Revenue (e.g., CDTFA, NY Dept of Taxation)',
-    authorityUrl: 'https://www.usa.gov/state-tax',
+    authorityUrl: 'https://www.irs.gov/businesses/small-businesses-self-employed/state-government-websites',
     registrationThreshold: 'Economic Nexus (commonly $100k sales or 200 transactions per state)',
     filingPeriod: 'Monthly, Quarterly, or Annually depending on state liability volume',
     description: 'The United States has no federal VAT/GST. Instead, 45 states plus DC and thousands of local municipalities levy distinct destination-based Sales and Use Taxes.',

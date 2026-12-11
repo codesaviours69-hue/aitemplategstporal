@@ -297,8 +297,8 @@ export const ToolsView: React.FC = () => {
         })}
       </div>
 
-      {/* AdSense Dedicated Ad Unit */}
-      <AdSenseSlot slot="tools-top-banner" format="horizontal" />
+      {/* AdSense Auto/Managed Slot */}
+      <AdSenseSlot format="horizontal" />
 
       {/* Active Calculator Box */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -1929,25 +1929,122 @@ export const ToolsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  const auditContent = `====================================================\nAITEMPLATE.IN — OFFICIAL STATUTORY TAX AUDIT BREAKDOWN\n====================================================\nTimestamp: ${new Date().toLocaleString()}\nEngine: AITemplate.in Precision Math Engine (v2026.1)\nSelected Calculator: ${selectedCalculator.toUpperCase()}\nStatus: 100% Verified Decimal Scale Calculation\n\nCALCULATION AUDIT SUMMARY:\n- Taxable Base Value: ${gstResult.netAmount.toLocaleString()}\n- Calculated Tax Amount: ${gstResult.taxAmount.toLocaleString()}\n- Total Payable (Gross): ${gstResult.grossAmount.toLocaleString()}\n\nSTATUTORY CITATION & DISCLAIMER:\nCalculated using integer-rounded statutory rules.\nIssued by AITemplate.in for internal management & audit verification.\n====================================================\n`;
+                  const summaryMap: Record<string, { net: number; tax: number; gross: number }> = {
+                    gst: { net: gstResult.netAmount, tax: gstResult.taxAmount, gross: gstResult.grossAmount },
+                    vat: { net: vatResult.netAmount, tax: vatResult.taxAmount, gross: vatResult.grossAmount },
+                    'sales-tax': { net: stResult.netAmount, tax: stResult.taxAmount, gross: stResult.grossAmount },
+                    reverse: { net: revResult.netAmount, tax: revResult.taxAmount, gross: revResult.grossAmount },
+                    'discount-tax': { net: discResult.netBeforeTax, tax: discResult.taxAmount, gross: discResult.finalPayable },
+                  };
+                  const activeSummary = summaryMap[selectedCalculator] || summaryMap.gst;
+                  const auditContent = `====================================================\nAITEMPLATE.IN — TAX CALCULATION SUMMARY\n====================================================\nTimestamp: ${new Date().toLocaleString()}\nCalculator: ${selectedCalculator.toUpperCase()}\n\nSUMMARY:\n- Net Base Amount: ${activeSummary.net.toLocaleString()}\n- Calculated Tax: ${activeSummary.tax.toLocaleString()}\n- Total Gross Amount: ${activeSummary.gross.toLocaleString()}\n\nDISCLAIMER:\nComputed using decimal-safe standard indirect tax formulas for internal estimation and reference only.\n====================================================\n`;
                   const blob = new Blob([auditContent], { type: 'text/plain;charset=utf-8' });
                   const url = URL.createObjectURL(blob);
                   const a = document.createElement('a');
                   a.href = url;
-                  a.download = `tax-audit-certificate-${selectedCalculator}-${Date.now()}.txt`;
+                  a.download = `tax-calculation-summary-${selectedCalculator}-${Date.now()}.txt`;
                   a.click();
                   URL.revokeObjectURL(url);
-                  showToast('Official Tax Audit Certificate downloaded', 'success');
+                  showToast('Tax calculation summary downloaded', 'success');
                 }}
                 className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 shadow-sm"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Export Tax Audit Certificate</span>
+                <span>Download Calculation Summary (.txt)</span>
               </button>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Educational Methodology & Formula Reference Section */}
+      <section className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-xs space-y-8">
+        <div className="max-w-3xl space-y-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-100">
+            Formula Reference &amp; Calculation Guide
+          </span>
+          <h2 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            How Our Indirect Tax &amp; Business Finance Calculators Work
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Every calculator above follows standard statutory indirect tax mathematics with strict two-decimal rounding so you can cross-verify supplier bills, quote B2B clients accurately, and prepare monthly or quarterly tax summaries without rounding drift.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2">
+            <h3 className="font-bold text-slate-900 text-sm sm:text-base">1. Exclusive vs. Inclusive Tax Math</h3>
+            <p>
+              When adding tax to a pre-tax quote (<strong>Tax-Exclusive</strong>), multiply the net base by <code>Rate / 100</code> and add it to the base. When extracting tax from an MRP or retail price (<strong>Tax-Inclusive / Reverse Tax</strong>), always divide the gross total by <code>(1 + Rate / 100)</code>—never multiply the gross figure directly by the tax percentage.
+            </p>
+          </div>
+
+          <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2">
+            <h3 className="font-bold text-slate-900 text-sm sm:text-base">2. Dual Indian GST Split (CGST + SGST vs. IGST)</h3>
+            <p>
+              For domestic supplies within the same Indian state, the GST slab (5%, 12%, 18%, or 28%) divides evenly into 50% <strong>CGST</strong> and 50% <strong>SGST</strong>. For inter-state supplies across different states, the full percentage applies as <strong>IGST</strong>. Service exports under a valid Letter of Undertaking (LUT) qualify for 0% Zero-Rated tax.
+            </p>
+          </div>
+
+          <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2">
+            <h3 className="font-bold text-slate-900 text-sm sm:text-base">3. UK/EU VAT &amp; US State + Local Sales Tax</h3>
+            <p>
+              UK VAT (20% standard, 5% reduced) and EU VAT use single-line destination VAT rates on B2C sales and Reverse Charge (0%) on cross-border B2B sales. US Sales Tax combines a state base rate with county, city, and special district rates, calculated on the taxable subtotal after qualifying trade discounts.
+            </p>
+          </div>
+
+          <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2">
+            <h3 className="font-bold text-slate-900 text-sm sm:text-base">4. Margin vs. Markup Pricing Accuracy</h3>
+            <p>
+              <strong>Markup</strong> measures profit as a percentage of your purchase cost (<code>Profit / Cost</code>), whereas <strong>Gross Margin</strong> measures profit as a percentage of your selling price (<code>Profit / Net Revenue</code>). Always strip out GST or VAT before computing true operating margins.
+            </p>
+          </div>
+
+          <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2">
+            <h3 className="font-bold text-slate-900 text-sm sm:text-base">5. E-Way Bill Threshold &amp; Transit Validity</h3>
+            <p>
+              In India, moving taxable goods by motorized transport requires an E-Way Bill when the gross consignment value (including GST) exceeds ₹50,000 for inter-state shipments. Standard cargo validity grants 1 day for every 200 km or part thereof.
+            </p>
+          </div>
+
+          <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2">
+            <h3 className="font-bold text-slate-900 text-sm sm:text-base">6. Freelancer Rates, Late Interest &amp; Loan EMI</h3>
+            <p>
+              Beyond indirect taxes, use our business finance tabs to calculate billable freelancer hourly rates after taxes and overhead, compute daily overdue invoice interest, project SaaS MRR/ARR retainers, and check monthly EMI amortization schedules.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-100">
+          <p className="text-xs text-slate-600">
+            Want step-by-step statutory walkthroughs and worked examples?
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="/blog"
+              onClick={(e) => {
+                e.preventDefault();
+                setCurrentView('blog');
+              }}
+              className="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-xl text-xs transition-colors"
+            >
+              Read Tax Guides &amp; Articles →
+            </a>
+            <a
+              href="/countries"
+              onClick={(e) => {
+                e.preventDefault();
+                setCurrentView('countries');
+              }}
+              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs transition-colors"
+            >
+              Browse 14 Country Hubs →
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <TaxDisclaimerBanner />
     </div>
   );
 };

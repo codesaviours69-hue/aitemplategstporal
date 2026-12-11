@@ -4,20 +4,16 @@ import {
   Globe,
   Calculator,
   FileText,
-  ShieldCheck,
   CheckCircle2,
-  TrendingUp,
   ArrowRight,
   Plus,
   Layers,
   Percent,
   RefreshCw,
-  Building2,
   DollarSign,
   Users,
-  Package,
   Receipt,
-  BarChart3,
+  BookOpen,
 } from 'lucide-react';
 import { COUNTRY_TAX_CONFIGS, calculateTaxExclusive, calculateTaxInclusive } from '../utils/taxEngine';
 import { TaxDisclaimerBanner } from '../components/common/TaxDisclaimerBanner';
@@ -33,7 +29,6 @@ export const HomeView: React.FC = () => {
     blogPosts,
   } = useApp();
 
-  // Hero interactive quick calculator state
   const [heroAmount, setHeroAmount] = useState<number>(50000);
   const [heroCountry, setHeroCountry] = useState<string>('IN');
   const [heroRate, setHeroRate] = useState<number>(18);
@@ -53,16 +48,29 @@ export const HomeView: React.FC = () => {
     }
   };
 
-  const handleOpenTool = (calc: CalculatorType) => {
-    setSelectedCalculator(calc);
-    setCurrentView('tools');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const scrollToTop = () => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
-  const handleOpenCountry = (code: string) => {
+  const handleOpenTool = (e: React.MouseEvent, calc: CalculatorType) => {
+    e.preventDefault();
+    setSelectedCalculator(calc);
+    setCurrentView('tools');
+    scrollToTop();
+  };
+
+  const handleOpenCountry = (e: React.MouseEvent, code: string) => {
+    e.preventDefault();
     setSelectedCountryCode(code);
-    setCurrentView('country-detail');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTop();
+  };
+
+  const handleOpenBlog = (e: React.MouseEvent, slug: string) => {
+    e.preventDefault();
+    setSelectedBlogSlug(slug);
+    scrollToTop();
   };
 
   return (
@@ -70,65 +78,75 @@ export const HomeView: React.FC = () => {
       {/* 1. HERO SECTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Hero Pitch (7 Cols) */}
+          {/* Left Hero Pitch */}
           <div className="lg:col-span-7 space-y-6 text-left">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-xs font-bold uppercase tracking-wider text-indigo-700">
               <Globe className="w-4 h-4 text-indigo-600" />
-              <span>Worldwide GST, VAT & Sales Tax Platform</span>
+              <span>Worldwide GST, VAT &amp; Sales Tax Resource Hub</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.15]">
-              Precision Global Tax & Multi-Currency <span className="text-indigo-600">Invoicing Suite</span>
+              Global Tax Calculators, Compliance Guides &amp; <span className="text-indigo-600">Invoicing Suite</span>
             </h1>
 
             <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-2xl font-normal">
-              Calculate exact statutory taxes, generate legally compliant B2B tax invoices, manage customers and catalog products, and track tax credits across 14+ international jurisdictions.
+              Calculate exact GST, VAT, and US Sales Tax liabilities, explore 14 country tax compliance hubs, read in-depth filing guides, and generate clean multi-currency B2B tax invoices—all free with decimal-safe precision.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                onClick={() => setCurrentView('invoice-new')}
+              <a
+                href="/tools"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setCurrentView('tools');
+                  scrollToTop();
+                }}
                 className="px-6 py-3.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold rounded-2xl text-sm sm:text-base shadow-lg shadow-indigo-200 transition-all flex items-center gap-2 group"
               >
-                <Plus className="w-5 h-5" />
-                <span>Create Tax Invoice Now</span>
+                <Calculator className="w-5 h-5" />
+                <span>Explore All 18 Tax Calculators</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
+              </a>
 
-              <button
-                onClick={() => setCurrentView('tools')}
+              <a
+                href="/blog"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setCurrentView('blog');
+                  scrollToTop();
+                }}
                 className="px-5 py-3.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-bold rounded-2xl text-sm sm:text-base transition-colors flex items-center gap-2 shadow-xs"
               >
-                <Calculator className="w-4 h-4 text-indigo-600" />
-                <span>Explore 15 Financial & Tax Calculators</span>
-              </button>
+                <BookOpen className="w-4 h-4 text-indigo-600" />
+                <span>Read {blogPosts.length} Tax Guides</span>
+              </a>
             </div>
 
             {/* Trust Badges */}
             <div className="pt-6 border-t border-slate-200 flex flex-wrap items-center gap-6 text-xs sm:text-sm text-slate-700">
               <div className="flex items-center gap-1.5 font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>Zero Floating-Point Error</span>
+                <span>Decimal-Safe Rounding</span>
               </div>
               <div className="flex items-center gap-1.5 font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>14+ Statutory Country Slabs</span>
+                <span>14 Country Tax Guides</span>
               </div>
               <div className="flex items-center gap-1.5 font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>Instant PDF & Print Ready</span>
+                <span>Instant PDF Tax Invoices</span>
               </div>
             </div>
           </div>
 
-          {/* Right Hero Live Interactive Mini-Calculator (5 Cols) */}
+          {/* Right Hero Live Interactive Mini-Calculator */}
           <div className="lg:col-span-5">
             <div className="bg-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-800 space-y-5 relative overflow-hidden">
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-200">
-                    Live Instant Tax Engine
+                    Live Instant Tax Estimator
                   </span>
                 </div>
                 <span className="text-xs font-semibold text-indigo-400 bg-indigo-950/80 px-2.5 py-1 rounded-lg border border-indigo-800">
@@ -136,17 +154,16 @@ export const HomeView: React.FC = () => {
                 </span>
               </div>
 
-              {/* Country Picker */}
               <div>
                 <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">
                   Select Tax Jurisdiction
                 </label>
                 <div className="grid grid-cols-4 gap-1.5">
                   {[
-                    { code: 'IN', label: 'India (GST)' },
-                    { code: 'GB', label: 'UK (VAT)' },
-                    { code: 'US', label: 'USA (Sales Tax)' },
-                    { code: 'AE', label: 'UAE (VAT)' },
+                    { code: 'IN', label: 'India' },
+                    { code: 'GB', label: 'UK' },
+                    { code: 'US', label: 'USA' },
+                    { code: 'AE', label: 'UAE' },
                   ].map((c) => (
                     <button
                       key={c.code}
@@ -155,16 +172,15 @@ export const HomeView: React.FC = () => {
                       className={`p-2.5 rounded-xl text-xs font-bold border transition-all text-center ${
                         heroCountry === c.code
                           ? 'bg-indigo-600 text-white border-indigo-400 shadow-md'
-                          : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-750'
+                          : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'
                       }`}
                     >
-                      {c.code}
+                      {c.label}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Amount Input */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider">
@@ -186,7 +202,6 @@ export const HomeView: React.FC = () => {
                 />
               </div>
 
-              {/* Slabs */}
               <div>
                 <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">
                   Tax Rate Slab: {heroRate}%
@@ -209,7 +224,6 @@ export const HomeView: React.FC = () => {
                 </div>
               </div>
 
-              {/* Calculation Result */}
               <div className="p-4 bg-slate-950 rounded-2xl border border-slate-800 space-y-2 text-xs">
                 <div className="flex justify-between text-slate-300">
                   <span>Taxable Base Value:</span>
@@ -223,27 +237,33 @@ export const HomeView: React.FC = () => {
                     {heroCountryConfig.currency} {heroResult.taxAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </span>
                 </div>
-                {heroCountry === 'IN' && (
+                {heroCountry === 'IN' && heroRate > 0 && (
                   <div className="flex justify-between text-[11px] text-slate-400 pl-2">
-                    <span>CGST (9%) + SGST (9%):</span>
-                    <span className="text-slate-200">₹{(heroResult.taxAmount / 2).toLocaleString()} + ₹{(heroResult.taxAmount / 2).toLocaleString()}</span>
+                    <span>CGST ({heroRate / 2}%) + SGST ({heroRate / 2}%):</span>
+                    <span className="text-slate-200">
+                      ₹{(heroResult.taxAmount / 2).toLocaleString()} + ₹{(heroResult.taxAmount / 2).toLocaleString()}
+                    </span>
                   </div>
                 )}
                 <div className="pt-2 border-t border-slate-800 flex justify-between text-sm font-bold text-emerald-400">
                   <span>Total Payable:</span>
-                  <span className="text-emerald-300 font-black">{heroCountryConfig.currency} {heroResult.grossAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                  <span className="text-emerald-300 font-black">
+                    {heroCountryConfig.currency} {heroResult.grossAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  </span>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => handleOpenTool('gst')}
+                <a
+                  href="/tools"
+                  onClick={(e) => handleOpenTool(e, 'gst')}
                   className="py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
                 >
                   <Calculator className="w-3.5 h-3.5 text-indigo-400" />
-                  <span>Calculators</span>
-                </button>
+                  <span>All Calculators</span>
+                </a>
                 <button
+                  type="button"
                   onClick={() => setCurrentView('invoice-new')}
                   className="py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
                 >
@@ -256,140 +276,139 @@ export const HomeView: React.FC = () => {
         </div>
       </section>
 
-      {/* Strategic AdSense Placement Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-4">
-        <AdSenseSlot slot="home-top-responsive" format="horizontal" />
+        <AdSenseSlot format="horizontal" />
       </div>
 
-      {/* 2. DIRECT WORKSPACE FEATURES HIGHLIGHT */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <div className="text-center max-w-3xl mx-auto space-y-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-md border border-indigo-100">
-            Complete Toolkit
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Direct Access to Invoicing, CRM & Financial Tools
-          </h2>
-          <p className="text-sm sm:text-base text-slate-700">
-            Everything is accessible directly from the frontend navigation with instant calculations and offline persistence.
-          </p>
+      {/* 2. KNOWLEDGE BASE & FEATURED TAX GUIDES */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-md border border-indigo-100">
+              In-Depth Compliance Library
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Featured GST, VAT &amp; Invoicing Guides
+            </h2>
+            <p className="text-sm text-slate-700">
+              Practical, worked-example playbooks covering Indian GST, GSTR-1/3B reconciliation, UK/EU VAT, US Sales Tax, and export compliance.
+            </p>
+          </div>
+          <a
+            href="/blog"
+            onClick={(e) => {
+              e.preventDefault();
+              setCurrentView('blog');
+              scrollToTop();
+            }}
+            className="text-xs sm:text-sm font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
+          >
+            <span>Browse All {blogPosts.length} Articles</span>
+            <ArrowRight className="w-4 h-4" />
+          </a>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pt-4">
-          <div
-            onClick={() => setCurrentView('invoice-new')}
-            className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs hover:shadow-lg hover:border-indigo-300 transition-all cursor-pointer group flex flex-col justify-between"
-          >
-            <div className="space-y-3">
-              <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-                <Plus className="w-6 h-6" />
-              </div>
-              <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                Tax Invoice Studio
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Generate professional, tax-compliant PDF invoices with dual-tax CGST/SGST splits, RCM, and LUT exports.
-              </p>
-            </div>
-            <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigo-600">
-              <span>Create Invoice</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </div>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {blogPosts.slice(0, 6).map((post) => (
+            <article
+              key={post.id}
+              className="bg-white rounded-2xl border border-slate-200 shadow-xs hover:shadow-lg hover:border-indigo-300 transition-all group flex flex-col justify-between"
+            >
+              <a
+                href={`/blog/${post.slug}`}
+                onClick={(e) => handleOpenBlog(e, post.slug)}
+                className="p-6 flex flex-col justify-between h-full"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-xs text-slate-600 font-semibold">
+                    <span className="font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md">
+                      {post.category}
+                    </span>
+                    <span>{post.readTime}</span>
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2">
+                    {post.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
+                    {post.excerpt}
+                  </p>
+                </div>
 
-          <div
-            onClick={() => setCurrentView('invoices')}
-            className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs hover:shadow-lg hover:border-indigo-300 transition-all cursor-pointer group flex flex-col justify-between"
-          >
-            <div className="space-y-3">
-              <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                <FileText className="w-6 h-6" />
-              </div>
-              <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                Invoice Directory
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Manage, duplicate, record payments, share links, and print or download invoices for your clients.
-              </p>
-            </div>
-            <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigo-600">
-              <span>View Invoices</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </div>
-          </div>
+                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600 font-medium">
+                  <span>{post.publishDate}</span>
+                  <span className="font-bold text-indigo-600 flex items-center gap-1">
+                    Read Article <ArrowRight className="w-4 h-4" />
+                  </span>
+                </div>
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
 
-          <div
-            onClick={() => setCurrentView('customers')}
-            className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs hover:shadow-lg hover:border-indigo-300 transition-all cursor-pointer group flex flex-col justify-between"
-          >
-            <div className="space-y-3">
-              <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                <Users className="w-6 h-6" />
-              </div>
-              <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                Customers & CRM
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Maintain client records, GSTIN / VAT IDs, billing addresses, and track outstanding receivables.
-              </p>
-            </div>
-            <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigo-600">
-              <span>Manage Clients</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </div>
+      {/* 3. EDUCATIONAL OVERVIEW: UNDERSTANDING GLOBAL INDIRECT TAXES */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-xs space-y-6">
+          <div className="max-w-3xl space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-md border border-indigo-100">
+              Indirect Tax Fundamentals
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              How GST, VAT, and US Sales Tax Differ for Modern Businesses
+            </h2>
           </div>
-
-          <div
-            onClick={() => setCurrentView('expenses')}
-            className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs hover:shadow-lg hover:border-indigo-300 transition-all cursor-pointer group flex flex-col justify-between"
-          >
-            <div className="space-y-3">
-              <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition-colors">
-                <Receipt className="w-6 h-6" />
-              </div>
-              <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                Expense & Tax Credit
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Log vendor bills, categorize deductible business costs, and automatically compute input tax credits (ITC).
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <div className="space-y-2 p-5 bg-slate-50 rounded-2xl border border-slate-200/80">
+              <h3 className="font-bold text-slate-900 text-base">Goods &amp; Services Tax (GST)</h3>
+              <p>
+                Used in India, Australia, Canada, Singapore, and New Zealand, GST is a multi-stage consumption tax with full Input Tax Credit (ITC) pass-through. In India&apos;s dual-GST architecture, intra-state transactions split evenly into CGST + SGST, while inter-state supplies attract IGST and international exports qualify for 0% Zero-Rated LUT treatment.
               </p>
             </div>
-            <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigo-600">
-              <span>Track Expenses</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            <div className="space-y-2 p-5 bg-slate-50 rounded-2xl border border-slate-200/80">
+              <h3 className="font-bold text-slate-900 text-base">Value Added Tax (VAT)</h3>
+              <p>
+                Administered across the United Kingdom, European Union, UAE, Saudi Arabia, and Switzerland, VAT applies at each stage of value creation with input VAT deductions for registered businesses. Cross-border B2B services generally follow the Reverse Charge Mechanism, while B2C digital sales into Europe use the EU One-Stop-Shop (OSS).
+              </p>
+            </div>
+            <div className="space-y-2 p-5 bg-slate-50 rounded-2xl border border-slate-200/80">
+              <h3 className="font-bold text-slate-900 text-base">US State &amp; Local Sales Tax</h3>
+              <p>
+                Unlike GST or VAT, the United States levies a single-stage retail sales tax across 45 states plus Washington, D.C. and over 11,000 local county and city districts. Out-of-state and international sellers trigger collection duties once they cross state Economic Nexus thresholds (commonly $100,000 in annual sales) or maintain warehouse inventory.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. STATUTORY CALCULATOR SUITE SHOWCASE */}
+      {/* 4. STATUTORY CALCULATOR SUITE SHOWCASE */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="text-center max-w-3xl mx-auto space-y-2">
           <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-md border border-indigo-100">
             Interactive Calculators
           </span>
           <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            9 Specialized Financial & Tax Calculators
+            18 Specialized Tax &amp; Business Financial Calculators
           </h2>
           <p className="text-sm sm:text-base text-slate-700">
-            Standard mathematical implementations engineered for accountants, developers, and global businesses.
+            Verify inclusive vs. exclusive prices, CGST/SGST splits, reverse tax extractions, E-Way Bill limits, profit margins, and late payment interest instantly.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
-            { id: 'gst' as CalculatorType, title: 'GST Calculator', desc: 'Computes intra-state 50/50 CGST+SGST split vs inter-state IGST with reverse GST calculation.', icon: Calculator },
-            { id: 'vat' as CalculatorType, title: 'VAT Calculator', desc: 'Standard, reduced, and zero-rated VAT calculations for UK, EU, UAE and Saudi Arabia.', icon: Layers },
-            { id: 'sales-tax' as CalculatorType, title: 'US Sales Tax', desc: 'Combines state base sales tax rates with municipal & county local surtaxes.', icon: Percent },
-            { id: 'reverse' as CalculatorType, title: 'Reverse Tax Calculator', desc: 'Extracts net taxable amount and exact tax component from gross tax-inclusive invoices.', icon: RefreshCw },
-            { id: 'inclusive-exclusive' as CalculatorType, title: 'Inclusive vs Exclusive', desc: 'Side-by-side pricing contrast to analyze merchant profit margins against tax liabilities.', icon: FileText },
-            { id: 'discount-tax' as CalculatorType, title: 'Discount & Tax Tally', desc: 'Computes compound discounts before applying statutory indirect taxes.', icon: DollarSign },
+            { id: 'gst' as CalculatorType, title: 'GST Calculator (India)', desc: 'Computes intra-state 50/50 CGST+SGST split vs. inter-state IGST with instant reverse GST extraction.', icon: Calculator },
+            { id: 'vat' as CalculatorType, title: 'VAT Calculator (UK / EU / UAE)', desc: 'Standard, reduced, and zero-rated VAT calculations for UK HMRC, European Union, UAE, and Saudi Arabia.', icon: Layers },
+            { id: 'sales-tax' as CalculatorType, title: 'US Sales Tax Calculator', desc: 'Combines state base sales tax rates with county and municipal local surtaxes accurately.', icon: Percent },
+            { id: 'reverse' as CalculatorType, title: 'Reverse Tax Extractor', desc: 'Extracts exact pre-tax base revenue and tax liability from gross tax-inclusive totals without rounding errors.', icon: RefreshCw },
+            { id: 'inclusive-exclusive' as CalculatorType, title: 'Inclusive vs. Exclusive Comparison', desc: 'Side-by-side pricing breakdown comparing tax-inclusive shelf prices against tax-exclusive B2B quotes.', icon: FileText },
+            { id: 'discount-tax' as CalculatorType, title: 'Discount & Tax Calculator', desc: 'Applies trade discounts before computing statutory indirect tax liabilities for compliant invoicing.', icon: DollarSign },
           ].map((tool) => {
             const Icon = tool.icon;
             return (
-              <div
+              <a
                 key={tool.id}
-                onClick={() => handleOpenTool(tool.id)}
+                href="/tools"
+                onClick={(e) => handleOpenTool(e, tool.id)}
                 className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs hover:shadow-md hover:border-indigo-300 transition-all cursor-pointer group flex flex-col justify-between"
               >
                 <div className="space-y-3">
@@ -404,16 +423,16 @@ export const HomeView: React.FC = () => {
                   </p>
                 </div>
                 <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigo-600">
-                  <span>Calculate Now</span>
+                  <span>Open Calculator</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </div>
-              </div>
+              </a>
             );
           })}
         </div>
       </section>
 
-      {/* 4. COUNTRY DIRECTORY HIGHLIGHT */}
+      {/* 5. COUNTRY DIRECTORY HIGHLIGHT */}
       <section className="bg-slate-100 py-12 sm:py-16 border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -422,109 +441,107 @@ export const HomeView: React.FC = () => {
                 Global Coverage
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Country Tax Guides & Statutory Standards
+                Country Tax Guides &amp; Statutory Standards
               </h2>
               <p className="text-sm text-slate-700">
-                Statutory rates, registration thresholds, and mandatory B2B invoicing standards.
+                Statutory rate tables, registration thresholds, exemptions, and mandatory B2B invoicing standards across 14 economies.
               </p>
             </div>
-            <button
-              onClick={() => setCurrentView('countries')}
+            <a
+              href="/countries"
+              onClick={(e) => {
+                e.preventDefault();
+                setCurrentView('countries');
+                scrollToTop();
+              }}
               className="text-xs sm:text-sm font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
             >
               <span>View All 14 Jurisdictions</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </a>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            {['IN', 'GB', 'US', 'AE', 'CA', 'AU'].map((code) => {
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4">
+            {['IN', 'GB', 'US', 'AE', 'CA', 'AU', 'SG'].map((code) => {
               const c = COUNTRY_TAX_CONFIGS[code];
               return (
-                <button
+                <a
                   key={code}
-                  onClick={() => handleOpenCountry(code)}
+                  href={`/country/${code.toLowerCase()}`}
+                  onClick={(e) => handleOpenCountry(e, code)}
                   className="bg-white p-4 rounded-2xl border border-slate-200 hover:border-indigo-300 hover:shadow-md transition-all text-center space-y-2 group"
                 >
-                  <span className="text-3xl block">{c.flag}</span>
+                  <span className="text-3xl block" aria-hidden="true">{c.flag}</span>
                   <div className="font-bold text-slate-900 text-xs sm:text-sm group-hover:text-indigo-600 transition-colors">
                     {c.name}
                   </div>
                   <div className="text-[11px] text-slate-600 font-mono font-semibold">
                     {c.taxSystem} ({c.standardRate}%)
                   </div>
-                </button>
+                </a>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* 5. KNOWLEDGE BASE & BLOG SHOWCASE */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-md border border-indigo-100">
-              Tax Knowledge
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Featured Tax Architecture Guides
-            </h2>
-            <p className="text-sm text-slate-700">
-              Authoritative, peer-reviewed analysis of statutory rules and compliance blueprints.
-            </p>
-          </div>
-          <button
-            onClick={() => setCurrentView('blog')}
-            className="text-xs sm:text-sm font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
-          >
-            <span>Browse All Articles</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+      {/* 6. FREE INVOICING WORKSPACE HIGHLIGHT */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div className="text-center max-w-3xl mx-auto space-y-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-md border border-indigo-100">
+            Browser-Private Toolkit
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Generate Tax-Compliant Invoices Directly in Your Browser
+          </h2>
+          <p className="text-sm sm:text-base text-slate-700">
+            Draft B2B GST/VAT invoices, organize client tax numbers, and log purchase ITC locally with instant PDF export.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {blogPosts.slice(0, 3).map((post) => (
-            <article
-              key={post.id}
-              onClick={() => {
-                setSelectedBlogSlug(post.slug);
-                setCurrentView('blog-post');
-              }}
-              className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs hover:shadow-lg transition-all cursor-pointer group flex flex-col justify-between"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs text-slate-600 font-semibold">
-                  <span className="font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md">
-                    {post.category}
-                  </span>
-                  <span>{post.readTime}</span>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
+          {[
+            { view: 'invoice-new' as const, title: 'Tax Invoice Studio', desc: 'Generate print-ready PDF tax invoices with CGST/SGST splits, HSN/SAC columns, RCM, and LUT export wording.', cta: 'Create Invoice', icon: Plus, color: 'bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600' },
+            { view: 'invoices' as const, title: 'Invoice Register', desc: 'Track paid, pending, and draft bills, duplicate recurring invoices, and export printable copies anytime.', cta: 'Open Register', icon: FileText, color: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600' },
+            { view: 'customers' as const, title: 'Client Tax Directory', desc: 'Store customer billing addresses, GSTIN / VAT numbers, and payment terms for rapid repeat billing.', cta: 'Manage Clients', icon: Users, color: 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600' },
+            { view: 'expenses' as const, title: 'Expense & ITC Log', desc: 'Record deductible vendor bills and estimate eligible Input Tax Credit offsets before filing returns.', cta: 'Track Expenses', icon: Receipt, color: 'bg-amber-50 text-amber-600 group-hover:bg-amber-600' },
+          ].map((card) => {
+            const Icon = card.icon;
+            return (
+              <button
+                key={card.view}
+                type="button"
+                onClick={() => {
+                  setCurrentView(card.view);
+                  scrollToTop();
+                }}
+                className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs hover:shadow-lg hover:border-indigo-300 transition-all cursor-pointer group flex flex-col justify-between text-left"
+              >
+                <div className="space-y-3">
+                  <div className={`w-11 h-11 rounded-xl flex items-center justify-center group-hover:text-white transition-colors ${card.color}`}>
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
+                    {card.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">{card.desc}</p>
                 </div>
-                <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2">
-                  {post.title}
-                </h3>
-                <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                  {post.excerpt}
-                </p>
-              </div>
-
-              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600 font-medium">
-                <span>By {post.author}</span>
-                <span className="font-bold text-indigo-600 flex items-center gap-1">
-                  Read Article <ArrowRight className="w-4 h-4" />
-                </span>
-              </div>
-            </article>
-          ))}
+                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigo-600">
+                  <span>{card.cta}</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
-      {/* 5.5 VERIFIED TRUST & TESTIMONIALS SECTION */}
+      {/* 7. PLATFORM STANDARDS & METHODOLOGY */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <TrustTestimonialsSection />
       </section>
 
-      {/* 6. STATUTORY NOTICE BANNER */}
+      {/* 8. STATUTORY NOTICE BANNER */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <TaxDisclaimerBanner />
       </section>

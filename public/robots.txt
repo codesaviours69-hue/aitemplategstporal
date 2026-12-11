@@ -1,10 +1,34 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /settings
+Disallow: /dashboard
+Disallow: /invoices
+Disallow: /customers
+Disallow: /products
+Disallow: /expenses
+Disallow: /payments
+Disallow: /reports
+Disallow: /team
+Disallow: /portal
+Disallow: /support
 
 User-agent: Mediapartners-Google
 Allow: /
 
 User-agent: Googlebot
 Allow: /
+Disallow: /admin
+Disallow: /settings
+Disallow: /dashboard
+Disallow: /invoices
+Disallow: /customers
+Disallow: /products
+Disallow: /expenses
+Disallow: /payments
+Disallow: /reports
+Disallow: /team
+Disallow: /portal
+Disallow: /support
 
 Sitemap: https://aitemplate.in/sitemap.xml

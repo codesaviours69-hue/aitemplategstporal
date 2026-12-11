@@ -228,7 +228,7 @@ export const ClientPortalView: React.FC = () => {
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">Client Invoicing Portal</h1>
             <p className="text-xs sm:text-sm text-indigo-200/90 mt-1.5">
-              Secure 256-bit encrypted access to your invoices, statement history & direct payments.
+              Browser-local view of your invoices, payment summaries, and downloadable PDF statements.
             </p>
 
             <div className="mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">

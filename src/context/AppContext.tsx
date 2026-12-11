@@ -219,6 +219,9 @@ interface AppContextType {
 }
 
 function loadFromStorage<T>(key: string, fallback: T): T {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return fallback;
+  }
   try {
     const item = localStorage.getItem(key);
     if (item !== null && item !== undefined && item !== '') {
@@ -232,9 +235,10 @@ function loadFromStorage<T>(key: string, fallback: T): T {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Read initial route from URL bar
-  const initialRoute = getViewFromPath(typeof window !== 'undefined' ? window.location.pathname : '/');
+export const AppProvider: React.FC<{ children: React.ReactNode; initialPath?: string }> = ({ children, initialPath }) => {
+  // Read initial route from SSR initialPath or browser URL bar
+  const resolvedPath = initialPath ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
+  const initialRoute = getViewFromPath(resolvedPath);
 
   // Navigation State initialized from URL
   const [currentViewState, setCurrentViewState] = useState<AppView>(initialRoute.view);
@@ -328,17 +332,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       advertising: false,
     });
   });
-  const [isCookieBannerVisible, setIsCookieBannerVisible] = useState(() => {
-    return !localStorage.getItem('gth_cookie_consent');
-  });
+  const [isCookieBannerVisible, setIsCookieBannerVisible] = useState(false);
   const [isCookieSettingsOpen, setIsCookieSettingsOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof localStorage !== 'undefined' && !localStorage.getItem('gth_cookie_consent')) {
+      setIsCookieBannerVisible(true);
+    }
+  }, []);
 
   // Authenticated User State
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
     return loadFromStorage<User | null>('gth_current_user', {
       id: 'usr-1',
-      name: 'Jamal Firodatti',
-      email: 'jamalfirodatti@gmail.com',
+      name: 'Workspace Owner',
+      email: 'demo@aitemplate.in',
       role: 'OWNER',
       currentBusinessId: 'biz-apex-in',
       twoFactorEnabled: true,
@@ -351,6 +359,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return loadFromStorage<Business[]>('gth_businesses', INITIAL_BUSINESSES);
   });
   const [currentBusinessId, setCurrentBusinessId] = useState<string>(() => {
+    if (typeof localStorage === 'undefined') return 'biz-apex-in';
     return localStorage.getItem('gth_current_biz_id') || 'biz-apex-in';
   });
 
@@ -381,8 +390,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>(() => {
     const loaded = loadFromStorage<BlogPost[]>('gth_blog_posts', INITIAL_BLOG_POSTS);
-    if (!Array.isArray(loaded) || loaded.length < INITIAL_BLOG_POSTS.length) {
-      if (typeof window !== 'undefined') {
+    const hasOutdatedLength = !Array.isArray(loaded) || loaded.length < INITIAL_BLOG_POSTS.length;
+    const hasThinContent = Array.isArray(loaded) && loaded[0] && loaded[0].content.length < 2500;
+    if (hasOutdatedLength || hasThinContent) {
+      if (typeof localStorage !== 'undefined') {
         localStorage.setItem('gth_blog_posts', JSON.stringify(INITIAL_BLOG_POSTS));
       }
       return INITIAL_BLOG_POSTS;

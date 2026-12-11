@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useApp, AppView, CalculatorType } from '../../context/AppContext';
+import { useApp, AppView } from '../../context/AppContext';
 import { getPathFromView } from '../../utils/router';
 import {
   Building2,
@@ -18,51 +18,57 @@ import {
   BookOpen,
   HelpCircle,
   ShieldCheck,
+  Newspaper,
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const {
     currentView,
     setCurrentView,
-    setSelectedCalculator,
     setIsSearchOpen,
     currentBusiness,
     businesses,
     setCurrentBusinessId,
     setIsOnboardingOpen,
-    setIsSecurityModalOpen,
     setIsComplianceWizardOpen,
   } = useApp();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [businessMenuOpen, setBusinessMenuOpen] = useState(false);
-  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
 
+  // Prominent crawlable links to public high-value content & calculators
   const mainNavLinks: { label: string; view: AppView; icon: React.FC<{ className?: string }> }[] = [
     { label: 'Calculators', view: 'tools', icon: Calculator },
-    { label: 'Invoices', view: 'invoices', icon: FileText },
-    { label: 'Customers', view: 'customers', icon: Users },
-    { label: 'Products', view: 'products', icon: Package },
-    { label: 'Reports', view: 'reports', icon: BarChart3 },
+    { label: 'Tax Blog', view: 'blog', icon: Newspaper },
+    { label: 'Country Guides', view: 'countries', icon: Globe },
+    { label: 'Frameworks', view: 'guides', icon: BookOpen },
+    { label: 'FAQs', view: 'faq', icon: HelpCircle },
   ];
+
+  const handleNav = (e: React.MouseEvent, view: AppView) => {
+    e.preventDefault();
+    setCurrentView(view);
+    setWorkspaceMenuOpen(false);
+    setMobileMenuOpen(false);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   return (
     <header id="main-navbar" className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-2xs transition-all print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-3">
-          
           {/* Brand Logo */}
           <div className="flex items-center gap-2 shrink-0">
             <a
               href={getPathFromView('home')}
-              onClick={(e) => {
-                e.preventDefault();
-                setCurrentView('home');
-              }}
+              onClick={(e) => handleNav(e, 'home')}
               className="flex items-center gap-2.5 group text-left"
             >
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-slate-200/80 shadow-xs p-1 flex items-center justify-center group-hover:border-indigo-300 group-hover:scale-105 transition-all shrink-0">
-                <img src={`${import.meta.env.BASE_URL}logo.png`} alt="AITemplate Logo" className="w-full h-full object-contain rounded-lg" />
+                <img src="/logo.png" alt="AITemplate.in Logo" className="w-full h-full object-contain rounded-lg" />
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
@@ -71,25 +77,25 @@ export const Navbar: React.FC = () => {
                   </span>
                 </div>
                 <span className="text-[10px] text-slate-500 font-medium hidden sm:block -mt-0.5">
-                  Tax Invoicing & Statutory Calculators
+                  Tax Calculators, Guides &amp; Invoicing
                 </span>
               </div>
             </a>
           </div>
 
           {/* Desktop Navigation Links (Visible >= 1024px lg) */}
-          <nav className="hidden lg:flex items-center gap-1.5">
+          <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-1">
             {mainNavLinks.map((item) => {
               const Icon = item.icon;
-              const isActive = currentView === item.view;
+              const isActive =
+                currentView === item.view ||
+                (item.view === 'blog' && currentView === 'blog-post') ||
+                (item.view === 'countries' && currentView === 'country-detail');
               return (
                 <a
                   key={item.label}
                   href={getPathFromView(item.view)}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setCurrentView(item.view);
-                  }}
+                  onClick={(e) => handleNav(e, item.view)}
                   className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
                     isActive
                       ? 'text-indigo-600 bg-indigo-50 border border-indigo-100 shadow-2xs'
@@ -102,95 +108,77 @@ export const Navbar: React.FC = () => {
               );
             })}
 
-            {/* Guides & More Dropdown */}
+            {/* Workspace Dropdown */}
             <div className="relative">
               <button
-                onClick={() => setMoreMenuOpen(!moreMenuOpen)}
+                type="button"
+                onClick={() => setWorkspaceMenuOpen(!workspaceMenuOpen)}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
-                  ['countries', 'guides', 'blog', 'faq', 'support', 'expenses'].includes(currentView)
+                  ['invoices', 'customers', 'products', 'expenses', 'reports', 'about', 'contact'].includes(currentView)
                     ? 'text-indigo-600 bg-indigo-50 border border-indigo-100'
                     : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
-                <span>More</span>
+                <span>Workspace</span>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
               </button>
 
-              {moreMenuOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50 animate-in fade-in zoom-in-95 duration-100 space-y-1">
+              {workspaceMenuOpen && (
+                <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50 space-y-1">
                   <button
-                    onClick={() => {
-                      setIsSecurityModalOpen(true);
-                      setMoreMenuOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 text-left border border-emerald-200/80 transition-colors"
-                  >
-                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                    <span>256-Bit Encrypted Seal</span>
-                  </button>
-
-                  <button
+                    type="button"
                     onClick={() => {
                       setIsComplianceWizardOpen(true);
-                      setMoreMenuOpen(false);
+                      setWorkspaceMenuOpen(false);
                     }}
                     className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 text-left border border-indigo-100 transition-colors"
                   >
+                    <ShieldCheck className="w-4 h-4 text-indigo-600" />
                     <span>Free Tax Health Check</span>
                   </button>
 
                   <div className="border-t border-slate-100 my-1" />
 
-                  <button
-                    onClick={() => {
-                      setCurrentView('countries');
-                      setMoreMenuOpen(false);
-                    }}
+                  {[
+                    { label: 'Invoices Ledger', view: 'invoices' as AppView, icon: FileText },
+                    { label: 'Customers & CRM', view: 'customers' as AppView, icon: Users },
+                    { label: 'Products & HSN Catalog', view: 'products' as AppView, icon: Package },
+                    { label: 'Expenses & ITC', view: 'expenses' as AppView, icon: Receipt },
+                    { label: 'Tax Reports', view: 'reports' as AppView, icon: BarChart3 },
+                  ].map((ws) => {
+                    const Icon = ws.icon;
+                    return (
+                      <button
+                        key={ws.view}
+                        type="button"
+                        onClick={() => {
+                          setCurrentView(ws.view);
+                          setWorkspaceMenuOpen(false);
+                        }}
+                        className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-indigo-600 hover:bg-slate-50 text-left"
+                      >
+                        <Icon className="w-3.5 h-3.5 text-slate-400" />
+                        <span>{ws.label}</span>
+                      </button>
+                    );
+                  })}
+
+                  <div className="border-t border-slate-100 my-1" />
+
+                  <a
+                    href="/about"
+                    onClick={(e) => handleNav(e, 'about')}
                     className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-indigo-600 hover:bg-slate-50 text-left"
                   >
-                    <Globe className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Country Tax Hubs</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setCurrentView('expenses');
-                      setMoreMenuOpen(false);
-                    }}
+                    <span>About AITemplate.in</span>
+                  </a>
+                  <a
+                    href="/contact"
+                    onClick={(e) => handleNav(e, 'contact')}
                     className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-indigo-600 hover:bg-slate-50 text-left"
                   >
-                    <Receipt className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Expenses & Purchases</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setCurrentView('client-portal');
-                      setMoreMenuOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-indigo-600 hover:bg-slate-50 text-left"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Client Self-Service Portal</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setCurrentView('guides');
-                      setMoreMenuOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-indigo-600 hover:bg-slate-50 text-left"
-                  >
-                    <BookOpen className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Tax Guides & Articles</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setCurrentView('faq');
-                      setMoreMenuOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-indigo-600 hover:bg-slate-50 text-left"
-                  >
-                    <HelpCircle className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Tax FAQs & Support</span>
-                  </button>
+                    <span>Contact Us</span>
+                  </a>
                 </div>
               )}
             </div>
@@ -198,8 +186,8 @@ export const Navbar: React.FC = () => {
 
           {/* Right Action Bar */}
           <div className="flex items-center gap-2 shrink-0">
-            {/* Direct Create Invoice Button */}
             <button
+              type="button"
               onClick={() => setCurrentView('invoice-new')}
               className="flex items-center gap-1 sm:gap-1.5 px-3 py-2 sm:px-4 sm:py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-xl shadow-md shadow-indigo-200 transition-all shrink-0"
               title="Create a new GST/VAT/Sales Tax Invoice"
@@ -212,6 +200,7 @@ export const Navbar: React.FC = () => {
             {/* Quick Country/Jurisdiction Switcher */}
             <div className="relative">
               <button
+                type="button"
                 onClick={() => setBusinessMenuOpen(!businessMenuOpen)}
                 className="flex items-center gap-1.5 px-2.5 py-2 sm:px-3 sm:py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 transition-colors"
                 title="Switch Active Tax Jurisdiction"
@@ -226,7 +215,7 @@ export const Navbar: React.FC = () => {
               </button>
 
               {businessMenuOpen && (
-                <div className="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+                <div className="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50">
                   <div className="px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                     Select Active Tax Profile
                   </div>
@@ -234,6 +223,7 @@ export const Navbar: React.FC = () => {
                     {businesses.map((biz) => (
                       <button
                         key={biz.id}
+                        type="button"
                         onClick={() => {
                           setCurrentBusinessId(biz.id);
                           setBusinessMenuOpen(false);
@@ -262,6 +252,7 @@ export const Navbar: React.FC = () => {
 
                   <div className="border-t border-slate-100 mt-2 pt-2">
                     <button
+                      type="button"
                       onClick={() => {
                         setBusinessMenuOpen(false);
                         setIsOnboardingOpen(true);
@@ -278,6 +269,7 @@ export const Navbar: React.FC = () => {
 
             {/* Global Search Button */}
             <button
+              type="button"
               onClick={() => setIsSearchOpen(true)}
               className="p-2 sm:px-3 sm:py-2 text-slate-600 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-all flex items-center gap-1.5"
               title="Search tools, countries & articles"
@@ -288,6 +280,7 @@ export const Navbar: React.FC = () => {
 
             {/* Mobile / Tablet Hamburger Toggle (< 1024px lg) */}
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="lg:hidden p-2 text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors shrink-0"
               aria-label="Toggle navigation menu"
@@ -299,56 +292,27 @@ export const Navbar: React.FC = () => {
 
         {/* Mobile Navigation Drawer (< 1024px) */}
         {mobileMenuOpen && (
-          <div className="lg:hidden py-4 border-t border-slate-200 space-y-4 animate-in slide-in-from-top duration-200 bg-white">
-            
-            {/* Quick Actions & Security CTAs on Mobile */}
-            <div className="grid grid-cols-2 gap-2 px-1">
-              <button
-                onClick={() => {
-                  setIsSecurityModalOpen(true);
-                  setMobileMenuOpen(false);
-                }}
-                className="flex items-center justify-center gap-1.5 p-2.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold"
-              >
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                <span>256-Bit Encrypted</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setIsComplianceWizardOpen(true);
-                  setMobileMenuOpen(false);
-                }}
-                className="flex items-center justify-center gap-1.5 p-2.5 bg-indigo-50 text-indigo-700 border border-indigo-100 rounded-xl text-xs font-bold"
-              >
-                <span>Health Check</span>
-              </button>
-            </div>
-
-            {/* Main Navigation Links */}
+          <div className="lg:hidden py-4 border-t border-slate-200 space-y-4 bg-white">
             <div>
               <div className="px-2 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                Workspace Navigation
+                Calculators &amp; Knowledge Base
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 {[
-                  { label: 'Calculators', view: 'tools', icon: Calculator },
-                  { label: 'Invoices', view: 'invoices', icon: FileText },
-                  { label: 'Customers', view: 'customers', icon: Users },
-                  { label: 'Products', view: 'products', icon: Package },
-                  { label: 'Expenses', view: 'expenses', icon: Receipt },
-                  { label: 'Reports', view: 'reports', icon: BarChart3 },
-                  { label: 'Country Hubs', view: 'countries', icon: Globe },
+                  { label: 'Tax Calculators', view: 'tools' as AppView, icon: Calculator },
+                  { label: 'Tax Blog', view: 'blog' as AppView, icon: Newspaper },
+                  { label: 'Country Guides', view: 'countries' as AppView, icon: Globe },
+                  { label: 'Frameworks', view: 'guides' as AppView, icon: BookOpen },
+                  { label: 'Tax FAQs', view: 'faq' as AppView, icon: HelpCircle },
+                  { label: 'About Us', view: 'about' as AppView, icon: ShieldCheck },
                 ].map((item) => {
                   const Icon = item.icon;
                   const isActive = currentView === item.view;
                   return (
-                    <button
+                    <a
                       key={item.label}
-                      onClick={() => {
-                        setCurrentView(item.view as AppView);
-                        setMobileMenuOpen(false);
-                      }}
+                      href={getPathFromView(item.view)}
+                      onClick={(e) => handleNav(e, item.view)}
                       className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-left transition-colors ${
                         isActive
                           ? 'text-indigo-600 bg-indigo-50 font-bold border border-indigo-100'
@@ -357,91 +321,42 @@ export const Navbar: React.FC = () => {
                     >
                       <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-600' : 'text-slate-500'}`} />
                       <span>{item.label}</span>
-                    </button>
+                    </a>
                   );
                 })}
               </div>
             </div>
 
-            {/* Tax Jurisdiction Profile Switcher for Mobile */}
             <div className="border-t border-slate-100 pt-3">
               <div className="px-2 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                Active Tax Profile ({currentBusiness.country})
+                Invoicing Workspace
               </div>
-              <div className="grid grid-cols-2 gap-1.5 px-1">
-                {businesses.map((biz) => (
-                  <button
-                    key={biz.id}
-                    onClick={() => {
-                      setCurrentBusinessId(biz.id);
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`flex items-center gap-2 p-2 rounded-xl text-xs text-left transition-colors border ${
-                      biz.id === currentBusiness.id
-                        ? 'bg-indigo-50 border-indigo-200 text-indigo-900 font-bold'
-                        : 'bg-slate-50 border-slate-200 text-slate-700'
-                    }`}
-                  >
-                    <span className="w-5 h-5 rounded-md bg-slate-900 text-white font-bold text-[9px] flex items-center justify-center shrink-0">
-                      {biz.country}
-                    </span>
-                    <span className="truncate">{biz.taxType}</span>
-                  </button>
-                ))}
+              <div className="grid grid-cols-2 gap-1.5">
+                {[
+                  { label: 'Invoices', view: 'invoices' as AppView, icon: FileText },
+                  { label: 'Customers', view: 'customers' as AppView, icon: Users },
+                  { label: 'Products', view: 'products' as AppView, icon: Package },
+                  { label: 'Expenses', view: 'expenses' as AppView, icon: Receipt },
+                  { label: 'Reports', view: 'reports' as AppView, icon: BarChart3 },
+                  { label: 'Contact Us', view: 'contact' as AppView, icon: HelpCircle },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => {
+                        setCurrentView(item.view);
+                        setMobileMenuOpen(false);
+                      }}
+                      className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-left text-slate-700 bg-slate-50 hover:bg-slate-100"
+                    >
+                      <Icon className="w-4 h-4 text-slate-500" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
               </div>
-            </div>
-
-            {/* Client Portal & Support Links */}
-            <div className="border-t border-slate-100 pt-3 grid grid-cols-2 gap-1.5 text-xs">
-              <button
-                onClick={() => {
-                  setCurrentView('client-portal');
-                  setMobileMenuOpen(false);
-                }}
-                className="p-2.5 text-left text-indigo-700 font-bold bg-indigo-50 hover:bg-indigo-100 rounded-xl col-span-2 flex items-center justify-between border border-indigo-100"
-              >
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-indigo-600" />
-                  <span>Client Portal (Self-Service)</span>
-                </div>
-                <span className="text-[10px] bg-indigo-200/60 text-indigo-800 px-2 py-0.5 rounded-full font-bold">24/7 Access</span>
-              </button>
-              <button
-                onClick={() => {
-                  setCurrentView('guides');
-                  setMobileMenuOpen(false);
-                }}
-                className="p-2 text-left text-slate-700 font-semibold bg-slate-50 hover:bg-slate-100 rounded-xl"
-              >
-                📚 Tax Guides
-              </button>
-              <button
-                onClick={() => {
-                  setCurrentView('blog');
-                  setMobileMenuOpen(false);
-                }}
-                className="p-2 text-left text-slate-700 font-semibold bg-slate-50 hover:bg-slate-100 rounded-xl"
-              >
-                📰 Tax Blog
-              </button>
-              <button
-                onClick={() => {
-                  setCurrentView('faq');
-                  setMobileMenuOpen(false);
-                }}
-                className="p-2 text-left text-slate-700 font-semibold bg-slate-50 hover:bg-slate-100 rounded-xl"
-              >
-                ❓ FAQs & Answers
-              </button>
-              <button
-                onClick={() => {
-                  setCurrentView('support');
-                  setMobileMenuOpen(false);
-                }}
-                className="p-2 text-left text-slate-700 font-semibold bg-slate-50 hover:bg-slate-100 rounded-xl"
-              >
-                🎧 Help & Support
-              </button>
             </div>
           </div>
         )}
