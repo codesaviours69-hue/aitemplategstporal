@@ -31,6 +31,7 @@ const NOINDEX_VIEWS: Set<AppView> = new Set([
   'admin',
   'client-portal',
   'support',
+  'not-found',
 ]);
 
 export function getRouteSeoMetadata(
@@ -124,7 +125,7 @@ export function getRouteSeoMetadata(
   const staticMeta: Partial<Record<AppView, { title: string; description: string; path: string; jsonLd?: Record<string, any> }>> = {
     home: {
       title: 'AITemplate.in — Free GST, VAT & Sales Tax Calculators, Guides & Invoicing',
-      description: 'Free GST, VAT, and US Sales Tax calculators, 14 country tax compliance guides, 18 in-depth indirect tax articles, and browser-private B2B tax invoice tools.',
+      description: 'Free GST, VAT, and US Sales Tax calculators, 14 country tax compliance guides, 20 in-depth indirect tax articles, and browser-private B2B tax invoice tools.',
       path: '/',
     },
     tools: {
@@ -148,7 +149,7 @@ export function getRouteSeoMetadata(
     },
     blog: {
       title: 'Indirect Tax Blog & Compliance Guides (GST, VAT, Sales Tax, Invoicing) | AITemplate.in',
-      description: 'Browse 18 detailed, worked-example guides on Indian GST, GSTR-1/3B reconciliation, Section 17(5) blocked credits, UK/EU VAT OSS, US Sales Tax Wayfair nexus, and B2B invoicing.',
+      description: 'Browse 20 detailed, worked-example guides on Indian GST, GSTR-1/3B/9 reconciliation, Section 17(5) blocked credits, UK/EU VAT OSS, US Sales Tax Wayfair nexus, and B2B invoicing.',
       path: '/blog',
     },
     guides: {
@@ -202,6 +203,16 @@ export function getRouteSeoMetadata(
       robots: 'index, follow, max-image-preview:large, max-snippet:-1',
       ogType: 'website',
       jsonLd: entry.jsonLd,
+    };
+  }
+
+  if (view === 'not-found') {
+    return {
+      title: 'Page Not Found (404) | AITemplate.in',
+      description: 'The requested page could not be found on AITemplate.in.',
+      canonical: `${SITE_URL}/`,
+      robots: 'noindex, nofollow',
+      ogType: 'website',
     };
   }
 

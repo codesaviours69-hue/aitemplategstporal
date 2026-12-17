@@ -61,7 +61,8 @@ export type AppView =
   | 'team'
   | 'settings'
   | 'admin'
-  | 'client-portal';
+  | 'client-portal'
+  | 'not-found';
 
 export type CalculatorType =
   | 'gst'

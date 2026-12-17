@@ -45,7 +45,7 @@ export const TrustTestimonialsSection: React.FC = () => {
         <div className="space-y-1 lg:border-r border-slate-800 pr-4">
           <div className="text-2xl sm:text-4xl font-black text-indigo-400 flex items-center gap-1.5">
             <Globe className="w-6 h-6" />
-            <span>18+</span>
+            <span>20</span>
           </div>
           <div className="text-xs font-bold text-slate-200">Long-Form Tax Guides</div>
           <p className="text-[11px] text-slate-400">Worked examples &amp; statutory tables</p>

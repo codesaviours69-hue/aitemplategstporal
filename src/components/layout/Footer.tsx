@@ -58,7 +58,7 @@ export const Footer: React.FC = () => {
                 Explore Our Tax Calculators, Country Hubs &amp; Compliance Guides
               </h3>
               <p className="text-slate-300 text-xs sm:text-sm leading-relaxed max-w-xl">
-                Access 18 free financial calculators, 14 national tax guides, and 18 worked-example articles covering GST, VAT, US Sales Tax, and B2B invoicing—no sign-up required.
+                Access 18 free financial calculators, 14 national tax guides, and 20 worked-example articles covering GST, VAT, US Sales Tax, and B2B invoicing—no sign-up required.
               </p>
             </div>
 
@@ -77,7 +77,7 @@ export const Footer: React.FC = () => {
                 className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl text-xs sm:text-sm border border-slate-700 transition-colors flex items-center gap-1.5"
               >
                 <BookOpen className="w-4 h-4 text-indigo-400" />
-                <span>18 Tax Guides</span>
+                <span>20 Tax Guides</span>
               </a>
               <a
                 href="/countries"

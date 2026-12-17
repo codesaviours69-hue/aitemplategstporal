@@ -6,13 +6,10 @@ import {
   FileText,
   CheckCircle2,
   ArrowRight,
-  Plus,
   Layers,
   Percent,
   RefreshCw,
   DollarSign,
-  Users,
-  Receipt,
   BookOpen,
 } from 'lucide-react';
 import { COUNTRY_TAX_CONFIGS, calculateTaxExclusive, calculateTaxInclusive } from '../utils/taxEngine';
@@ -73,6 +70,8 @@ export const HomeView: React.FC = () => {
     scrollToTop();
   };
 
+  const referenceCountryCodes = ['IN', 'GB', 'US', 'AE', 'AU', 'SG', 'CA', 'DE'];
+
   return (
     <div id="home-view" className="space-y-16 sm:space-y-24 py-6 sm:py-12">
       {/* 1. HERO SECTION */}
@@ -86,11 +85,11 @@ export const HomeView: React.FC = () => {
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.15]">
-              Global Tax Calculators, Compliance Guides &amp; <span className="text-indigo-600">Invoicing Suite</span>
+              Global Tax Calculators, Compliance Guides &amp; <span className="text-indigo-600">Invoicing Tools</span>
             </h1>
 
             <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-2xl font-normal">
-              Calculate exact GST, VAT, and US Sales Tax liabilities, explore 14 country tax compliance hubs, read in-depth filing guides, and generate clean multi-currency B2B tax invoices—all free with decimal-safe precision.
+              Calculate exact GST, VAT, and US Sales Tax liabilities, compare statutory registration thresholds across 14 country guides, and read {blogPosts.length} in-depth filing playbooks—free and accessible without registration.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -104,7 +103,7 @@ export const HomeView: React.FC = () => {
                 className="px-6 py-3.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold rounded-2xl text-sm sm:text-base shadow-lg shadow-indigo-200 transition-all flex items-center gap-2 group"
               >
                 <Calculator className="w-5 h-5" />
-                <span>Explore All 18 Tax Calculators</span>
+                <span>Explore 18 Tax Calculators</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </a>
 
@@ -134,7 +133,7 @@ export const HomeView: React.FC = () => {
               </div>
               <div className="flex items-center gap-1.5 font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>Instant PDF Tax Invoices</span>
+                <span>{blogPosts.length} Original Compliance Guides</span>
               </div>
             </div>
           </div>
@@ -262,14 +261,18 @@ export const HomeView: React.FC = () => {
                   <Calculator className="w-3.5 h-3.5 text-indigo-400" />
                   <span>All Calculators</span>
                 </a>
-                <button
-                  type="button"
-                  onClick={() => setCurrentView('invoice-new')}
+                <a
+                  href="/countries"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setCurrentView('countries');
+                    scrollToTop();
+                  }}
                   className="py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
                 >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Create Invoice</span>
-                </button>
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>Country Guides</span>
+                </a>
               </div>
             </div>
           </div>
@@ -280,7 +283,7 @@ export const HomeView: React.FC = () => {
         <AdSenseSlot format="horizontal" />
       </div>
 
-      {/* 2. KNOWLEDGE BASE & FEATURED TAX GUIDES */}
+      {/* 2. LATEST & FEATURED TAX GUIDES */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2">
@@ -291,7 +294,7 @@ export const HomeView: React.FC = () => {
               Featured GST, VAT &amp; Invoicing Guides
             </h2>
             <p className="text-sm text-slate-700">
-              Practical, worked-example playbooks covering Indian GST, GSTR-1/3B reconciliation, UK/EU VAT, US Sales Tax, and export compliance.
+              Practical, worked-example playbooks covering Indian GST, GSTR-1/3B/9 reconciliation, UK/EU VAT, US Sales Tax, and export compliance.
             </p>
           </div>
           <a
@@ -309,40 +312,42 @@ export const HomeView: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {blogPosts.slice(0, 6).map((post) => (
-            <article
-              key={post.id}
-              className="bg-white rounded-2xl border border-slate-200 shadow-xs hover:shadow-lg hover:border-indigo-300 transition-all group flex flex-col justify-between"
-            >
-              <a
-                href={`/blog/${post.slug}`}
-                onClick={(e) => handleOpenBlog(e, post.slug)}
-                className="p-6 flex flex-col justify-between h-full"
+          {[blogPosts[0], blogPosts[18], blogPosts[19], blogPosts[11], blogPosts[14], blogPosts[2]]
+            .filter(Boolean)
+            .map((post) => (
+              <article
+                key={post.id}
+                className="bg-white rounded-2xl border border-slate-200 shadow-xs hover:shadow-lg hover:border-indigo-300 transition-all group flex flex-col justify-between"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs text-slate-600 font-semibold">
-                    <span className="font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md">
-                      {post.category}
-                    </span>
-                    <span>{post.readTime}</span>
+                <a
+                  href={`/blog/${post.slug}`}
+                  onClick={(e) => handleOpenBlog(e, post.slug)}
+                  className="p-6 flex flex-col justify-between h-full"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-xs text-slate-600 font-semibold">
+                      <span className="font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md">
+                        {post.category}
+                      </span>
+                      <span>{post.readTime}</span>
+                    </div>
+                    <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2">
+                      {post.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
+                      {post.excerpt}
+                    </p>
                   </div>
-                  <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2">
-                    {post.title}
-                  </h3>
-                  <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
-                    {post.excerpt}
-                  </p>
-                </div>
 
-                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600 font-medium">
-                  <span>{post.publishDate}</span>
-                  <span className="font-bold text-indigo-600 flex items-center gap-1">
-                    Read Article <ArrowRight className="w-4 h-4" />
-                  </span>
-                </div>
-              </a>
-            </article>
-          ))}
+                  <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600 font-medium">
+                    <span>Updated {post.publishDate}</span>
+                    <span className="font-bold text-indigo-600 flex items-center gap-1">
+                      Read Article <ArrowRight className="w-4 h-4" />
+                    </span>
+                  </div>
+                </a>
+              </article>
+            ))}
         </div>
       </section>
 
@@ -380,7 +385,74 @@ export const HomeView: React.FC = () => {
         </div>
       </section>
 
-      {/* 4. STATUTORY CALCULATOR SUITE SHOWCASE */}
+      {/* 4. QUICK GLOBAL TAX RATES & THRESHOLDS REFERENCE TABLE */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-md border border-indigo-100">
+              Statutory Quick Reference
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              2026 Indirect Tax Rates &amp; Registration Thresholds
+            </h2>
+          </div>
+          <a
+            href="/countries"
+            onClick={(e) => {
+              e.preventDefault();
+              setCurrentView('countries');
+              scrollToTop();
+            }}
+            className="text-xs sm:text-sm font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
+          >
+            <span>Compare All 14 Countries</span>
+            <ArrowRight className="w-4 h-4" />
+          </a>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-x-auto">
+          <table className="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead className="bg-slate-100 text-slate-900 font-bold border-b border-slate-200">
+              <tr>
+                <th className="px-4 py-3.5">Country</th>
+                <th className="px-4 py-3.5">Tax System</th>
+                <th className="px-4 py-3.5">Standard Rate</th>
+                <th className="px-4 py-3.5">Registration Threshold</th>
+                <th className="px-4 py-3.5">Filing Period</th>
+                <th className="px-4 py-3.5 text-right">Guide</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {referenceCountryCodes.map((code) => {
+                const c = COUNTRY_TAX_CONFIGS[code];
+                return (
+                  <tr key={code} className="hover:bg-slate-50 transition-colors">
+                    <td className="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">
+                      <span className="mr-2" aria-hidden="true">{c.flag}</span>
+                      {c.name}
+                    </td>
+                    <td className="px-4 py-3 font-semibold text-indigo-700">{c.taxSystem}</td>
+                    <td className="px-4 py-3 font-bold text-slate-900">{c.standardRate}%</td>
+                    <td className="px-4 py-3 text-slate-600">{c.registrationThreshold}</td>
+                    <td className="px-4 py-3 text-slate-600">{c.filingPeriod}</td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <a
+                        href={`/country/${c.code.toLowerCase()}`}
+                        onClick={(e) => handleOpenCountry(e, c.code)}
+                        className="text-indigo-600 hover:text-indigo-800 font-bold underline"
+                      >
+                        View Guide
+                      </a>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* 5. STATUTORY CALCULATOR SUITE SHOWCASE */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="text-center max-w-3xl mx-auto space-y-2">
           <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-md border border-indigo-100">
@@ -432,7 +504,7 @@ export const HomeView: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. COUNTRY DIRECTORY HIGHLIGHT */}
+      {/* 6. COUNTRY DIRECTORY HIGHLIGHT */}
       <section className="bg-slate-100 py-12 sm:py-16 border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -482,57 +554,6 @@ export const HomeView: React.FC = () => {
               );
             })}
           </div>
-        </div>
-      </section>
-
-      {/* 6. FREE INVOICING WORKSPACE HIGHLIGHT */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <div className="text-center max-w-3xl mx-auto space-y-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-md border border-indigo-100">
-            Browser-Private Toolkit
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Generate Tax-Compliant Invoices Directly in Your Browser
-          </h2>
-          <p className="text-sm sm:text-base text-slate-700">
-            Draft B2B GST/VAT invoices, organize client tax numbers, and log purchase ITC locally with instant PDF export.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
-          {[
-            { view: 'invoice-new' as const, title: 'Tax Invoice Studio', desc: 'Generate print-ready PDF tax invoices with CGST/SGST splits, HSN/SAC columns, RCM, and LUT export wording.', cta: 'Create Invoice', icon: Plus, color: 'bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600' },
-            { view: 'invoices' as const, title: 'Invoice Register', desc: 'Track paid, pending, and draft bills, duplicate recurring invoices, and export printable copies anytime.', cta: 'Open Register', icon: FileText, color: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600' },
-            { view: 'customers' as const, title: 'Client Tax Directory', desc: 'Store customer billing addresses, GSTIN / VAT numbers, and payment terms for rapid repeat billing.', cta: 'Manage Clients', icon: Users, color: 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600' },
-            { view: 'expenses' as const, title: 'Expense & ITC Log', desc: 'Record deductible vendor bills and estimate eligible Input Tax Credit offsets before filing returns.', cta: 'Track Expenses', icon: Receipt, color: 'bg-amber-50 text-amber-600 group-hover:bg-amber-600' },
-          ].map((card) => {
-            const Icon = card.icon;
-            return (
-              <button
-                key={card.view}
-                type="button"
-                onClick={() => {
-                  setCurrentView(card.view);
-                  scrollToTop();
-                }}
-                className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs hover:shadow-lg hover:border-indigo-300 transition-all cursor-pointer group flex flex-col justify-between text-left"
-              >
-                <div className="space-y-3">
-                  <div className={`w-11 h-11 rounded-xl flex items-center justify-center group-hover:text-white transition-colors ${card.color}`}>
-                    <Icon className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                    {card.title}
-                  </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">{card.desc}</p>
-                </div>
-                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigo-600">
-                  <span>{card.cta}</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </button>
-            );
-          })}
         </div>
       </section>
 

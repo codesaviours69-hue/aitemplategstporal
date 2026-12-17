@@ -1,6 +1,6 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
-import { ArrowLeft, ArrowRight, Clock, Share2, Tag, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock, Share2, Tag, CheckCircle2, ListOrdered, ExternalLink } from 'lucide-react';
 import { TaxDisclaimerBanner } from '../components/common/TaxDisclaimerBanner';
 import { AdSenseSlot } from '../components/ads/AdSenseSlot';
 
@@ -23,7 +23,6 @@ const parseInlineMarkdown = (
     }
 
     if (match[2] !== undefined && match[3] !== undefined) {
-      // Markdown link [label](href)
       const label = match[2];
       const href = match[3];
       const isExternal = href.startsWith('http://') || href.startsWith('https://');
@@ -82,6 +81,66 @@ const parseInlineMarkdown = (
   return parts.length > 0 ? parts : text;
 };
 
+function extractHeadings(content: string): { id: string; text: string }[] {
+  const blocks = content.trim().split(/\n\s*\n/);
+  const headings: { id: string; text: string }[] = [];
+  blocks.forEach((raw, idx) => {
+    const block = raw.trim();
+    if (block.startsWith('## ') || block.startsWith('### ')) {
+      const clean = block.replace(/^#{2,3}\s+/, '').replace(/[*`]/g, '');
+      headings.push({ id: `section-${idx}`, text: clean });
+    }
+  });
+  return headings;
+}
+
+const ArticleVisualDiagram: React.FC<{ category: string; title: string }> = ({ category, title }) => {
+  const isVat = category === 'VAT';
+  const isSalesTax = category === 'Sales Tax';
+  const isInvoicing = category === 'Invoicing';
+
+  const steps = isVat
+    ? [
+        { label: '1. Buyer Check', sub: 'B2C vs. Verified VAT ID' },
+        { label: '2. Tax Rule', sub: 'Local VAT vs. Reverse Charge' },
+        { label: '3. Reporting', sub: 'EU OSS / HMRC MTD Return' },
+      ]
+    : isSalesTax
+    ? [
+        { label: '1. Nexus Trigger', sub: 'Physical or $100k+ Sales' },
+        { label: '2. Sourcing Rate', sub: 'State + County + City' },
+        { label: '3. Remittance', sub: 'Permit Filing / Marketplace' },
+      ]
+    : isInvoicing
+    ? [
+        { label: '1. Mandatory IDs', sub: 'Sequential # + Tax IDs' },
+        { label: '2. Tax Split', sub: 'Net + Rate + Tax + FX' },
+        { label: '3. Settlement', sub: 'Net Terms + Credit Notes' },
+      ]
+    : [
+        { label: '1. Supply Type', sub: 'Intra-State vs. Inter / Export' },
+        { label: '2. Tax Engine', sub: 'CGST+SGST / IGST / 0% LUT' },
+        { label: '3. Return Match', sub: 'GSTR-1 ↔ GSTR-2B ↔ 3B' },
+      ];
+
+  return (
+    <figure className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-5 sm:p-6 border border-slate-800 shadow-sm space-y-4">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-bold uppercase tracking-wider text-indigo-300">{category} Workflow Overview</span>
+        <span className="text-slate-400 hidden sm:inline truncate max-w-md">{title}</span>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {steps.map((s, idx) => (
+          <div key={idx} className="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5 space-y-1">
+            <div className="text-xs font-extrabold text-indigo-300">{s.label}</div>
+            <div className="text-xs sm:text-sm font-semibold text-white">{s.sub}</div>
+          </div>
+        ))}
+      </div>
+    </figure>
+  );
+};
+
 // Rich Markdown Block Renderer Component
 const MarkdownContentRenderer: React.FC<{ content: string; onInternalNav: (path: string) => void }> = ({
   content,
@@ -101,7 +160,11 @@ const MarkdownContentRenderer: React.FC<{ content: string; onInternalNav: (path:
 
         if (block.startsWith('## ')) {
           return (
-            <h2 key={blockIdx} className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-10 mb-4 border-b border-slate-200 pb-2">
+            <h2
+              id={`section-${blockIdx}`}
+              key={blockIdx}
+              className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-10 mb-4 border-b border-slate-200 pb-2 scroll-mt-24"
+            >
               {parseInlineMarkdown(block.replace(/^##\s+/, ''), onInternalNav)}
             </h2>
           );
@@ -109,7 +172,11 @@ const MarkdownContentRenderer: React.FC<{ content: string; onInternalNav: (path:
 
         if (block.startsWith('### ')) {
           return (
-            <h2 key={blockIdx} className="text-lg sm:text-xl font-bold text-slate-900 mt-8 mb-3 flex items-center gap-2">
+            <h2
+              id={`section-${blockIdx}`}
+              key={blockIdx}
+              className="text-lg sm:text-xl font-bold text-slate-900 mt-8 mb-3 flex items-center gap-2 scroll-mt-24"
+            >
               {parseInlineMarkdown(block.replace(/^###\s+/, ''), onInternalNav)}
             </h2>
           );
@@ -260,6 +327,7 @@ export const BlogPostView: React.FC = () => {
   const { selectedBlogSlug, blogPosts, setSelectedBlogSlug, setCurrentView, showToast, setSelectedCalculator } = useApp();
 
   const post = blogPosts.find((p) => p.slug === selectedBlogSlug) || blogPosts[0];
+  const headings = extractHeadings(post.content);
 
   const handleShare = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -357,8 +425,57 @@ export const BlogPostView: React.FC = () => {
         </div>
       </header>
 
+      {/* Visual Workflow Overview */}
+      <ArticleVisualDiagram category={post.category} title={post.title} />
+
+      {/* Table of Contents */}
+      {headings.length >= 2 && (
+        <nav aria-label="Table of Contents" className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-2.5">
+          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-indigo-700">
+            <ListOrdered className="w-4 h-4" />
+            <span>In This Guide</span>
+          </div>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs sm:text-sm">
+            {headings.map((h) => (
+              <li key={h.id}>
+                <a href={`#${h.id}`} className="text-slate-700 hover:text-indigo-600 hover:underline font-medium">
+                  • {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
       {/* Article Content Rendered via Markdown Parser */}
       <MarkdownContentRenderer content={post.content} onInternalNav={handleInternalNav} />
+
+      {/* Official Government Sources & References */}
+      <section className="bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-2.5 text-xs text-slate-700">
+        <div className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">
+          Primary Statutory Reference Portals
+        </div>
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
+          {[
+            { label: 'India GST Portal (GSTN)', url: 'https://www.gst.gov.in' },
+            { label: 'UK HMRC VAT Guidance', url: 'https://www.gov.uk/government/organisations/hm-revenue-customs' },
+            { label: 'Australia ATO GST', url: 'https://www.ato.gov.au' },
+            { label: 'Singapore IRAS GST', url: 'https://www.iras.gov.sg' },
+            { label: 'US State Tax Directory (IRS)', url: 'https://www.irs.gov/businesses/small-businesses-self-employed/state-government-websites' },
+          ].map((src) => (
+            <a
+              key={src.url}
+              href={src.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-800 underline font-medium"
+            >
+              <span>{src.label}</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          ))}
+        </div>
+      </section>
 
       {/* Tags & Interactive CTA Banner */}
       <div className="pt-6 border-t border-slate-200 space-y-6">
@@ -373,7 +490,6 @@ export const BlogPostView: React.FC = () => {
           ))}
         </div>
 
-        {/* Interactive In-Article CTA */}
         <div className="bg-gradient-to-r from-indigo-50 via-purple-50 to-indigo-50 border border-indigo-100 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
           <div className="space-y-1 text-center sm:text-left">
             <h3 className="font-bold text-slate-900 text-base sm:text-lg">Run Live Tax Calculations with Precision</h3>
@@ -397,10 +513,10 @@ export const BlogPostView: React.FC = () => {
         </div>
       </div>
 
-      {/* Related Guides for Internal Linking & Reader Discovery */}
+      {/* Related Guides */}
       {relatedPosts.length > 0 && (
         <section className="pt-6 border-t border-slate-200 space-y-4">
-          <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">Related Tax & Invoicing Guides</h2>
+          <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">Related Tax &amp; Invoicing Guides</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {relatedPosts.map((rel) => (
               <a
@@ -431,7 +547,6 @@ export const BlogPostView: React.FC = () => {
         </section>
       )}
 
-      {/* Statutory YMYL Disclaimer */}
       <TaxDisclaimerBanner />
     </article>
   );

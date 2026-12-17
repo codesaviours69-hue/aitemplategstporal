@@ -1,4 +1,6 @@
 import { AppView } from '../context/AppContext';
+import { COUNTRY_TAX_CONFIGS } from './taxEngine';
+import { INITIAL_BLOG_POSTS } from '../data/blogPosts';
 
 export interface RouteParams {
   countryCode?: string;
@@ -60,19 +62,27 @@ export function getViewFromPath(pathname: string): RouteMatch {
   // Dynamic Country Route: /country/:code
   const countryMatch = cleanPath.match(/^\/country\/([a-z0-9_-]+)$/);
   if (countryMatch) {
-    return {
-      view: 'country-detail',
-      params: { countryCode: countryMatch[1].toUpperCase() },
-    };
+    const code = countryMatch[1].toUpperCase();
+    if (COUNTRY_TAX_CONFIGS[code]) {
+      return {
+        view: 'country-detail',
+        params: { countryCode: code },
+      };
+    }
+    return { view: 'not-found' };
   }
 
   // Dynamic Blog Post Route: /blog/:slug
   const blogMatch = cleanPath.match(/^\/blog\/([a-z0-9_-]+)$/);
   if (blogMatch) {
-    return {
-      view: 'blog-post',
-      params: { blogSlug: blogMatch[1] },
-    };
+    const slug = blogMatch[1];
+    if (INITIAL_BLOG_POSTS.some((p) => p.slug === slug)) {
+      return {
+        view: 'blog-post',
+        params: { blogSlug: slug },
+      };
+    }
+    return { view: 'not-found' };
   }
 
   // Dynamic Invoice Detail Route: /invoices/:id
@@ -84,8 +94,8 @@ export function getViewFromPath(pathname: string): RouteMatch {
     };
   }
 
-  // Fallback to Home
-  return { view: 'home' };
+  // Unknown paths render dedicated 404 view (with noindex) instead of Soft 404 homepage
+  return { view: 'not-found' };
 }
 
 export function getPathFromView(view: AppView, params?: RouteParams): string {

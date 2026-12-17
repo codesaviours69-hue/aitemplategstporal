@@ -44,6 +44,7 @@ import { TeamView } from './views/dashboard/TeamView';
 import { SettingsView } from './views/dashboard/SettingsView';
 import { AdminView } from './views/dashboard/AdminView';
 import { ClientPortalView } from './views/ClientPortalView';
+import { NotFoundView } from './views/NotFoundView';
 
 const AppContent: React.FC = () => {
   const {
@@ -154,9 +155,11 @@ const AppContent: React.FC = () => {
         return <AdminView />;
       case 'client-portal':
         return <ClientPortalView />;
+      case 'not-found':
+        return <NotFoundView />;
 
       default:
-        return <HomeView />;
+        return <NotFoundView />;
     }
   };
 
